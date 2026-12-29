@@ -5,15 +5,20 @@ import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import dev.sifttab.browser.core.BrowserSettings
 import dev.sifttab.browser.core.BrowserStore
 import dev.sifttab.browser.core.SavedLink
 import dev.sifttab.browser.core.SitePermission
+import dev.sifttab.browser.core.UpdateChecker
+import dev.sifttab.browser.core.UpdateInfo
 import dev.sifttab.browser.core.UrlNormalizer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.io.File
 
 enum class ActiveSheet {
@@ -55,6 +60,7 @@ data class BrowserUiState(
   val findQuery: String = "",
   val toastMessage: String? = null,
   val pendingPermission: PendingPermission? = null,
+  val availableUpdate: UpdateInfo? = null,
 ) {
   val activeTab: BrowserTab?
     get() = tabs.firstOrNull { it.id == activeTabId } ?: tabs.firstOrNull()
@@ -78,6 +84,28 @@ class BrowserViewModel(app: Application) : AndroidViewModel(app) {
     ),
   )
   val state: StateFlow<BrowserUiState> = _state.asStateFlow()
+
+  init {
+    if (_state.value.settings.checkUpdates) {
+      checkForUpdates()
+    }
+  }
+
+  fun checkForUpdates() {
+    viewModelScope.launch(Dispatchers.IO) {
+      val info = UpdateChecker.checkLatest() ?: return@launch
+      if (info.version == _state.value.settings.skippedUpdateVersion) return@launch
+      _state.update { it.copy(availableUpdate = info) }
+    }
+  }
+
+  fun dismissUpdate(skipVersion: Boolean) {
+    val ver = _state.value.availableUpdate?.version ?: return
+    if (skipVersion) {
+      updateSettings(_state.value.settings.copy(skippedUpdateVersion = ver))
+    }
+    _state.update { it.copy(availableUpdate = null) }
+  }
 
   fun tr(en: String, ar: String): String = if (_state.value.settings.arabicUi) ar else en
 

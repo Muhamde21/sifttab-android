@@ -9,10 +9,10 @@ android {
   compileSdk = 36
   defaultConfig {
     applicationId = "dev.sifttab.browser"
-    minSdk = 26
+    minSdk = 23
     targetSdk = 36
-    versionCode = 1
-    versionName = "0.1.0"
+    versionCode = 7
+    versionName = "0.7.0"
   }
 
   buildTypes {

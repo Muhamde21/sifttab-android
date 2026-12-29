@@ -261,6 +261,37 @@ fun BrowserApp(vm: BrowserViewModel) {
         }
       }
 
+      // In-App Update Banner (GitHub Releases)
+      state.availableUpdate?.let { upd ->
+        Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              text = if (ar) "يتوفر تحديث جديد v${upd.version}" else "Update v${upd.version} available",
+              fontSize = 12.sp,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { vm.dismissUpdate(skipVersion = true) }) {
+              Text(if (ar) "تخطي" else "Skip", fontSize = 11.sp)
+            }
+            Button(
+              onClick = {
+                vm.navigate(upd.downloadUrl)
+                vm.dismissUpdate(skipVersion = false)
+              },
+              colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+            ) {
+              Text(if (ar) "تحميل" else "Download", fontSize = 11.sp)
+            }
+          }
+        }
+      }
+
       // Site Permission Prompt Bar
       state.pendingPermission?.let { perm ->
         Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -473,7 +504,9 @@ private fun TabWebViewHost(
           setSupportZoom(true)
           cacheMode = if (tab.isPrivate) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
           mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-          safeBrowsingEnabled = true
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            safeBrowsingEnabled = true
+          }
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             isAlgorithmicDarkeningAllowed = state.settings.darkWebsites
           }

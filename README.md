@@ -2,7 +2,10 @@
 
 Lightweight, fast, privacy-focused Android browser built with **Kotlin + Jetpack Compose + Android WebView**, bringing the core features of [SiftTab desktop](https://github.com/Muhamde21/sifttab) to mobile with zero heavy third-party dependencies.
 
-## Features (v0.1.0)
+## Features (v0.7.0)
+- **Broad Device Support (`minSdk = 23`):** Android 6.0+ phones, tablets, foldables, and **older & modern Android TV / Google TV** (`LEANBACK_LAUNCHER`, `tv_banner.xml`, `touchscreen required="false"`).
+- **In-App Auto-Update Checker:** Checks GitHub Releases automatically on launch and shows an unobtrusive Download / Skip banner.
+- **Custom SiftTab Launcher Icon** (`#12A594` teal mark on `#0F1115`).
 - **Smart Address Bar:** DuckDuckGo / Google / Brave / Bing, bangs (`!gh`, `!yt`, `!wiki`, `!r`, `!so`), **HTTPS-Only**, tracking-param stripping (`utm_*`, `fbclid`, `gclid`), and unsafe-scheme blocking (`javascript:`, `data:text/html`, `file:`).
 - **Tab Management & RAM Saver:** Multi-tab switcher, Private tabs, **background tab sleeping** (`WebView.destroy()` preserving `scrollY`), Pin, Mute, Close Others, Close Duplicates, and background `requestAnimationFrame` throttling.
 - **Built-in Ad & Tracker Blocker:** `shouldInterceptRequest` domain/suffix blocker with per-site whitelist toggle and live blocked counter.

@@ -16,6 +16,8 @@ data class BrowserSettings(
   val stripTracking: Boolean = true,
   val ramSaver: Boolean = true,
   val darkWebsites: Boolean = false,
+  val checkUpdates: Boolean = true,
+  val skippedUpdateVersion: String = "",
   val adblockWhitelist: Set<String> = emptySet(),
 )
 
@@ -33,6 +35,8 @@ class BrowserStore(context: Context) {
       stripTracking = prefs.getBoolean("strip_tracking", true),
       ramSaver = prefs.getBoolean("ram_saver", true),
       darkWebsites = prefs.getBoolean("dark_websites", false),
+      checkUpdates = prefs.getBoolean("check_updates", true),
+      skippedUpdateVersion = prefs.getString("skipped_update_ver", "") ?: "",
       adblockWhitelist = wl.toSet(),
     )
   }
@@ -47,6 +51,8 @@ class BrowserStore(context: Context) {
       .putBoolean("strip_tracking", s.stripTracking)
       .putBoolean("ram_saver", s.ramSaver)
       .putBoolean("dark_websites", s.darkWebsites)
+      .putBoolean("check_updates", s.checkUpdates)
+      .putString("skipped_update_ver", s.skippedUpdateVersion)
       .putStringSet("adblock_wl", s.adblockWhitelist)
       .apply()
   }

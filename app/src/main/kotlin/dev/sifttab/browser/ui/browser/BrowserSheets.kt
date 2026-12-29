@@ -471,7 +471,9 @@ private fun SettingsSheet(vm: BrowserViewModel, state: BrowserUiState, ar: Boole
     ToggleRow(if (ar) "وضع توفير الرام (RAM Saver)" else "RAM Saver Mode", s.ramSaver) { vm.updateSettings(s.copy(ramSaver = it)) }
     ToggleRow(if (ar) "الوضع الداكن" else "Dark Theme", s.darkMode) { vm.updateSettings(s.copy(darkMode = it)) }
     ToggleRow(if (ar) "الوضع الليلي للمواقع" else "Dark Mode for Websites", s.darkWebsites) { vm.updateSettings(s.copy(darkWebsites = it)) }
+    ToggleRow(if (ar) "فحص التحديثات تلقائياً" else "Auto-check Updates", s.checkUpdates) { vm.updateSettings(s.copy(checkUpdates = it)) }
     ToggleRow(if (ar) "الواجهة العربية (RTL)" else "Arabic UI (RTL)", s.arabicUi) { vm.updateSettings(s.copy(arabicUi = it)) }
+    Text("SiftTab Android v0.7.0 · Phones, Tablets & Android TV", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(if (ar) "محرك البحث" else "Search Engine", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       UrlNormalizer.engines.forEach { eng ->
