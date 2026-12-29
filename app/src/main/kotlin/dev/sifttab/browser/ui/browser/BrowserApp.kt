@@ -20,8 +20,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import dev.sifttab.browser.core.WallpaperHelper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -326,6 +331,7 @@ fun BrowserApp(vm: BrowserViewModel) {
           StartPage(
             isPrivate = activeTab?.isPrivate == true,
             ar = ar,
+            hasCustomBg = state.settings.hasCustomBg,
             onOpenUrl = { vm.navigate(it) },
             onOpenPasswords = { vm.openSheet(ActiveSheet.PASSWORDS) },
             onOpenBookmarks = { vm.openSheet(ActiveSheet.BOOKMARKS) },
@@ -422,41 +428,57 @@ private fun ToolbarIconBox(enabled: Boolean, onClick: () -> Unit, content: @Comp
 private fun StartPage(
   isPrivate: Boolean,
   ar: Boolean,
+  hasCustomBg: Boolean,
   onOpenUrl: (String) -> Unit,
   onOpenPasswords: () -> Unit,
   onOpenBookmarks: () -> Unit,
 ) {
-  Column(
-    modifier = Modifier.fillMaxSize().padding(24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
-  ) {
-    Text(
-      text = if (isPrivate) "SiftTab Private" else "SiftTab",
-      fontSize = 30.sp,
-      fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.primary,
-    )
-    Spacer(Modifier.height(6.dp))
-    Text(
-      text = if (isPrivate) {
-        if (ar) "لا يُحفظ السجل في هذا التبويب" else "History is not saved in this tab"
-      } else {
-        if (ar) "متصفح خفيف وسريع مع تنويم تلقائي للتبويبات" else "Lightweight browser with tab sleeping & adblock"
-      },
-      fontSize = 13.sp,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(Modifier.height(22.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      QuickChip("DuckDuckGo") { onOpenUrl("https://duckduckgo.com") }
-      QuickChip("YouTube") { onOpenUrl("https://www.youtube.com") }
-      QuickChip("GitHub") { onOpenUrl("https://github.com") }
+  val context = LocalContext.current
+  val bgBitmap = remember(hasCustomBg) {
+    if (hasCustomBg) WallpaperHelper.loadWallpaper(context)?.asImageBitmap() else null
+  }
+  Box(modifier = Modifier.fillMaxSize()) {
+    if (bgBitmap != null) {
+      Image(
+        bitmap = bgBitmap,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+      )
+      Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
     }
-    Spacer(Modifier.height(10.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      QuickChip(if (ar) "🔑 كلمات المرور" else "🔑 Passwords", onOpenPasswords)
-      QuickChip(if (ar) "★ المفضلة" else "★ Bookmarks", onOpenBookmarks)
+    Column(
+      modifier = Modifier.fillMaxSize().padding(24.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center,
+    ) {
+      Text(
+        text = if (isPrivate) "SiftTab Private" else "SiftTab",
+        fontSize = 30.sp,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+      )
+      Spacer(Modifier.height(6.dp))
+      Text(
+        text = if (isPrivate) {
+          if (ar) "لا يُحفظ السجل في هذا التبويب" else "History is not saved in this tab"
+        } else {
+          if (ar) "متصفح خفيف وسريع مع تنويم تلقائي للتبويبات" else "Lightweight browser with tab sleeping & adblock"
+        },
+        fontSize = 13.sp,
+        color = if (bgBitmap != null) Color.White.copy(alpha = 0.88f) else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Spacer(Modifier.height(22.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickChip("DuckDuckGo") { onOpenUrl("https://duckduckgo.com") }
+        QuickChip("YouTube") { onOpenUrl("https://www.youtube.com") }
+        QuickChip("GitHub") { onOpenUrl("https://github.com") }
+      }
+      Spacer(Modifier.height(10.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        QuickChip(if (ar) "كلمات المرور" else "Passwords", onOpenPasswords)
+        QuickChip(if (ar) "المفضلة" else "Bookmarks", onOpenBookmarks)
+      }
     }
   }
 }

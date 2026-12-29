@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import dev.sifttab.browser.ui.browser.BrowserApp
 import dev.sifttab.browser.ui.browser.BrowserViewModel
 import dev.sifttab.browser.ui.theme.SiftTabTheme
@@ -21,7 +22,14 @@ class MainActivity : ComponentActivity() {
     handleIncomingIntent(intent)
     setContent {
       val state by vm.state.collectAsState()
-      SiftTabTheme(darkTheme = state.settings.darkMode) {
+      val accentOverride = state.settings.accentColorHex.takeIf { it.length == 7 }?.let {
+        try {
+          Color(android.graphics.Color.parseColor(it))
+        } catch (_: Exception) {
+          null
+        }
+      }
+      SiftTabTheme(darkTheme = state.settings.darkMode, accentOverride = accentOverride) {
         BrowserApp(vm = vm)
       }
     }

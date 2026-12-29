@@ -18,6 +18,8 @@ data class BrowserSettings(
   val darkWebsites: Boolean = false,
   val checkUpdates: Boolean = true,
   val skippedUpdateVersion: String = "",
+  val accentColorHex: String = "",
+  val hasCustomBg: Boolean = false,
   val adblockWhitelist: Set<String> = emptySet(),
 )
 
@@ -37,6 +39,8 @@ class BrowserStore(context: Context) {
       darkWebsites = prefs.getBoolean("dark_websites", false),
       checkUpdates = prefs.getBoolean("check_updates", true),
       skippedUpdateVersion = prefs.getString("skipped_update_ver", "") ?: "",
+      accentColorHex = prefs.getString("accent_color_hex", "") ?: "",
+      hasCustomBg = prefs.getBoolean("has_custom_bg", false),
       adblockWhitelist = wl.toSet(),
     )
   }
@@ -53,6 +57,8 @@ class BrowserStore(context: Context) {
       .putBoolean("dark_websites", s.darkWebsites)
       .putBoolean("check_updates", s.checkUpdates)
       .putString("skipped_update_ver", s.skippedUpdateVersion)
+      .putString("accent_color_hex", s.accentColorHex)
+      .putBoolean("has_custom_bg", s.hasCustomBg)
       .putStringSet("adblock_wl", s.adblockWhitelist)
       .apply()
   }

@@ -3,6 +3,9 @@ package dev.sifttab.browser.ui.browser
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import dev.sifttab.browser.core.WallpaperHelper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -462,9 +465,32 @@ private fun PermissionsSheet(vm: BrowserViewModel, state: BrowserUiState, ar: Bo
 
 @Composable
 private fun SettingsSheet(vm: BrowserViewModel, state: BrowserUiState, ar: Boolean) {
+  val context = LocalContext.current
   val s = state.settings
+  val pickBg = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    if (uri != null) {
+      val accent = WallpaperHelper.saveAndExtractAccent(context, uri)
+      if (accent != null) {
+        vm.updateSettings(s.copy(hasCustomBg = true, accentColorHex = accent))
+        vm.showToast(if (ar) "تم تطبيق الخلفية واللون تلقائياً" else "Wallpaper & accent color applied")
+      }
+    }
+  }
   Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Text(if (ar) "الإعدادات" else "Settings", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Button(
+        onClick = { pickBg.launch("image/*") },
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+      ) { Text(if (ar) "خلفية مخصصة" else "Pick Wallpaper", fontSize = 12.sp) }
+      if (s.hasCustomBg) {
+        OutlinedButton(onClick = {
+          WallpaperHelper.clear(context)
+          vm.updateSettings(s.copy(hasCustomBg = false, accentColorHex = ""))
+          vm.showToast(if (ar) "تمت إعادة الألوان الافتراضية" else "Reset wallpaper & accent")
+        }) { Text(if (ar) "إعادة" else "Reset", fontSize = 12.sp) }
+      }
+    }
     ToggleRow(if (ar) "مانع الإعلانات والتتبع" else "Ad & Tracker Blocker", s.adblockEnabled) { vm.updateSettings(s.copy(adblockEnabled = it)) }
     ToggleRow(if (ar) "فرض HTTPS الآمن" else "HTTPS-Only Mode", s.httpsOnly) { vm.updateSettings(s.copy(httpsOnly = it)) }
     ToggleRow(if (ar) "إزالة معاملات التتبع (utm/fbclid)" else "Strip Tracking Params", s.stripTracking) { vm.updateSettings(s.copy(stripTracking = it)) }
@@ -473,7 +499,7 @@ private fun SettingsSheet(vm: BrowserViewModel, state: BrowserUiState, ar: Boole
     ToggleRow(if (ar) "الوضع الليلي للمواقع" else "Dark Mode for Websites", s.darkWebsites) { vm.updateSettings(s.copy(darkWebsites = it)) }
     ToggleRow(if (ar) "فحص التحديثات تلقائياً" else "Auto-check Updates", s.checkUpdates) { vm.updateSettings(s.copy(checkUpdates = it)) }
     ToggleRow(if (ar) "الواجهة العربية (RTL)" else "Arabic UI (RTL)", s.arabicUi) { vm.updateSettings(s.copy(arabicUi = it)) }
-    Text("SiftTab Android v0.7.0 · Phones, Tablets & Android TV", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("SiftTab Android v0.7.1 · Phones, Tablets & Android TV", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(if (ar) "محرك البحث" else "Search Engine", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       UrlNormalizer.engines.forEach { eng ->

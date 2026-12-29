@@ -38,10 +38,13 @@ private val SiftLightScheme = lightColorScheme(
 @Composable
 fun SiftTabTheme(
   darkTheme: Boolean = true,
+  accentOverride: Color? = null,
   content: @Composable () -> Unit,
 ) {
+  val base = if (darkTheme) SiftDarkScheme else SiftLightScheme
+  val scheme = if (accentOverride != null) base.copy(primary = accentOverride) else base
   MaterialTheme(
-    colorScheme = if (darkTheme) SiftDarkScheme else SiftLightScheme,
+    colorScheme = scheme,
     typography = Typography,
     content = content,
   )
